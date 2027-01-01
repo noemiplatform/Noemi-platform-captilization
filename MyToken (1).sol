@@ -5,13 +5,19 @@ pragma solidity ^0.8.27;
 import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 import {ERC7984} from "@openzeppelin/confidential-contracts/token/ERC7984/ERC7984.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
+import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
-contract MyToken is ERC7984, ZamaEthereumConfig, Ownable {
-    error InvalidRecipient();
+contract MyToken is ERC7984, ZamaEthereumConfig, Ownable, ReentrancyGuard {
+    error BankNotSet();
+    error UnauthorizedBank();
+    error InvalidAmount();
     error InsufficientRewards();
     error RewardTransferFailed();
 
-    event RewardsWithdrawn(address indexed recipient, uint256 amount);
+    address public bank;
+
+    event BankUpdated(address indexed previousBank, address indexed newBank);
+    event RewardsWithdrawn(address indexed bank, uint256 amount);
 
     constructor(address initialOwner)
         ERC7984("MyToken", "MTK", "")
@@ -20,16 +26,24 @@ contract MyToken is ERC7984, ZamaEthereumConfig, Ownable {
 
     receive() external payable {}
 
-    function withdrawRewards(address payable recipient, uint256 amount)
+    function setBank(address newBank) external onlyOwner {
+        address previousBank = bank;
+        bank = newBank;
+        emit BankUpdated(previousBank, newBank);
+    }
+
+    function withdrawRewards(uint256 amount)
         external
-        onlyOwner
+        nonReentrant
     {
-        if (recipient == address(0)) revert InvalidRecipient();
+        if (bank == address(0)) revert BankNotSet();
+        if (msg.sender != bank) revert UnauthorizedBank();
+        if (amount == 0) revert InvalidAmount();
         if (amount > address(this).balance) revert InsufficientRewards();
 
-        (bool success,) = recipient.call{value: amount}("");
+        (bool success,) = payable(bank).call{value: amount}("");
         if (!success) revert RewardTransferFailed();
 
-        emit RewardsWithdrawn(recipient, amount);
+        emit RewardsWithdrawn(bank, amount);
     }
 }
