@@ -13,7 +13,7 @@ export default defineConfig({
       default: {
         compilers: [
           {
-            version: "0.8.27",
+            version: "0.8.39",
             path: require.resolve("solc/soljson.js"),
             settings: {
               optimizer: {
