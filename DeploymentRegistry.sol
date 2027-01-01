@@ -5,10 +5,6 @@ pragma solidity ^0.8.27;
 
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 
-interface IRegistryRewardReceiver {
-    function receiveRewards() external payable;
-}
-
 interface IRegistryERC165 {
     function supportsInterface(bytes4 interfaceId) external view returns (bool);
 }
@@ -97,7 +93,7 @@ contract DeploymentRegistry is Ownable {
         string calldata version,
         address[] calldata associates
     ) external onlyOwnerOrCoOwner returns (uint256 recordId) {
-        recordId = _record(token, implementation, bank, version, associates, 0, 0);
+        recordId = _record(token, implementation, bank, version, associates, 0);
     }
 
     function recordUpgrade(
@@ -113,15 +109,13 @@ contract DeploymentRegistry is Ownable {
         if (previous.status != Status.Active) revert DeploymentNotActive();
         if (activeRecordForToken[previous.token] != previousRecordId) revert DeploymentNotActive();
 
-        uint256 expectedActiveId = newToken == previous.token ? previousRecordId : 0;
         newRecordId = _record(
             newToken,
             newImplementation,
             newBank,
             newVersion,
             associates,
-            previousRecordId,
-            expectedActiveId
+            previousRecordId
         );
 
         previous.status = Status.Superseded;
@@ -145,13 +139,17 @@ contract DeploymentRegistry is Ownable {
         address bank,
         string calldata version,
         address[] calldata associates,
-        uint256 predecessorId,
-        uint256 expectedActiveId
+        uint256 predecessorId
     ) private returns (uint256 recordId) {
         if (token == address(0) || bank == address(0)) revert InvalidAddress();
         if (token.code.length == 0) revert InvalidToken();
         if (bank.code.length == 0) revert InvalidBank();
         if (bytes(version).length == 0) revert InvalidVersion();
+
+        uint256 expectedActiveId;
+        if (predecessorId != 0 && _records[predecessorId].token == token) {
+            expectedActiveId = predecessorId;
+        }
         if (activeRecordForToken[token] != expectedActiveId) revert ActiveRecordExists();
         if (implementation != address(0) && implementation.code.length == 0) {
             revert InvalidImplementation();
