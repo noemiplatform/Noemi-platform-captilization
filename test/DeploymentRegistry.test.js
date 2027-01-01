@@ -1,8 +1,9 @@
-const { expect } = require("chai");
-const { ethers } = require("hardhat");
+import { expect } from "chai";
+import { network } from "hardhat";
 
 describe("DeploymentRegistry", function () {
   async function deployFixture() {
+    const { ethers } = await network.connect();
     const [owner, coOwner, outsider, associate] = await ethers.getSigners();
     const Bank = await ethers.getContractFactory("RegistryBankMock");
     const bank = await Bank.deploy();
@@ -10,11 +11,11 @@ describe("DeploymentRegistry", function () {
     const token = await Token.deploy(await bank.getAddress());
     const Registry = await ethers.getContractFactory("DeploymentRegistry");
     const registry = await Registry.deploy(owner.address, coOwner.address);
-    return { owner, coOwner, outsider, associate, bank, token, registry, Token };
+    return { ethers, owner, coOwner, outsider, associate, bank, token, registry, Token };
   }
 
   it("records a deployed token, validated bank, version, chain, code hash, and associate addresses", async function () {
-    const { coOwner, associate, bank, token, registry } = await deployFixture();
+    const { ethers, coOwner, associate, bank, token, registry } = await deployFixture();
     await registry.connect(coOwner).recordDeployment(
       await token.getAddress(),
       ethers.ZeroAddress,
@@ -35,7 +36,7 @@ describe("DeploymentRegistry", function () {
   });
 
   it("marks the predecessor superseded only when the successor is recorded", async function () {
-    const { owner, bank, token, registry, Token } = await deployFixture();
+    const { ethers, owner, bank, token, registry, Token } = await deployFixture();
     const bankAddress = await bank.getAddress();
     await registry.connect(owner).recordDeployment(
       await token.getAddress(), ethers.ZeroAddress, bankAddress, "1.0.0", [],
@@ -56,7 +57,7 @@ describe("DeploymentRegistry", function () {
   });
 
   it("rejects unauthorized writes and banks without the reward receiver interface", async function () {
-    const { outsider, bank, token, registry } = await deployFixture();
+    const { ethers, outsider, bank, token, registry } = await deployFixture();
     await expect(
       registry.connect(outsider).recordDeployment(
         await token.getAddress(), ethers.ZeroAddress, await bank.getAddress(), "1.0.0", [],
