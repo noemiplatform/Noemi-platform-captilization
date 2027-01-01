@@ -10,23 +10,41 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 contract MyToken is ERC7984, ZamaEthereumConfig, Ownable, ReentrancyGuard {
     error BankNotSet();
     error UnauthorizedBank();
+    error UnauthorizedManager();
     error InvalidAmount();
     error InsufficientRewards();
     error RewardTransferFailed();
 
     address public bank;
+    address public coOwner;
 
     event BankUpdated(address indexed previousBank, address indexed newBank);
+    event CoOwnerUpdated(address indexed previousCoOwner, address indexed newCoOwner);
     event RewardsWithdrawn(address indexed bank, uint256 amount);
 
-    constructor(address initialOwner)
+    constructor(address initialOwner, address initialCoOwner)
         ERC7984("MyToken", "MTK", "")
         Ownable(initialOwner)
-    {}
+    {
+        coOwner = initialCoOwner;
+    }
+
+    modifier onlyOwnerOrCoOwner() {
+        if (msg.sender != owner() && msg.sender != coOwner) {
+            revert UnauthorizedManager();
+        }
+        _;
+    }
 
     receive() external payable {}
 
-    function setBank(address newBank) external onlyOwner {
+    function setCoOwner(address newCoOwner) external onlyOwner {
+        address previousCoOwner = coOwner;
+        coOwner = newCoOwner;
+        emit CoOwnerUpdated(previousCoOwner, newCoOwner);
+    }
+
+    function setBank(address newBank) external onlyOwnerOrCoOwner {
         address previousBank = bank;
         bank = newBank;
         emit BankUpdated(previousBank, newBank);
