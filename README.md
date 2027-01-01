@@ -19,6 +19,14 @@ The owner or co-owner sets the bank through `setBank(bankAddress)`. Setting an E
 
 This check confirms that the bank contract reports the expected interface; it cannot guarantee that the bank records, retains, or forwards funds correctly after accepting them. Verify and audit the bank contract before configuring it. The bank's `receiveRewards()` implementation must be payable and should account for the received ETH.
 
+## Deployment history
+
+`DeploymentRegistry.sol` provides one append-only history per registry deployment/network. The owner or co-owner can register a deployed token and its configured bank, version, implementation address (zero for a direct deployment), code hash, chain ID, timestamp, predecessor, and associated wallet/contract addresses. Names and private associate details should not be placed on-chain.
+
+`recordDeployment(...)` records an initial or independent deployment. After a successful replacement deployment or proxy upgrade, `recordUpgrade(...)` adds the successor record and marks the previous record superseded in the same registry transaction. The target token must have code and its `bank()` must match the validated bank contract. Record the chain transaction hash from the transaction receipt; a contract cannot store its own transaction hash during execution.
+
+The registry preserves recorded metadata, but the owner/co-owner submissions are not an independent proof that the supplied implementation is active behind a proxy. The code hash is computed from the supplied implementation address (or token address for direct deployments). A reverted deployment/upgrade transaction cannot persist a registry entry; its failed receipt remains visible on the chain. Deploy a separate registry on each network whose history you want tracked.
+
 ## Proxy and upgrades
 
 The current `MyToken` implementation is not proxy upgradeable. It uses the non-upgradeable ERC7984 implementation and a constructor, so it must not be deployed behind a UUPS proxy. UUPS requires a compatible upgradeable ERC7984 implementation, initializer-based setup, and authorization controls for upgrades. Those changes require a separate implementation and testing before deployment. Deploying a new implementation does not automatically migrate ETH or confidential token state from an existing contract.
