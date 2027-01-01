@@ -4,6 +4,12 @@ Proprietary software owned by Lashawn Spencer and Justine Spencer, owners of Noe
 
 All rights reserved. See [LICENSE.md](LICENSE.md) for the licensing terms.
 
+## What this project does
+
+This repository contains Solidity contracts for a confidential ERC-7984 token and an on-chain registry that records token deployments and successor deployments. `MyToken` uses owner and co-owner roles to manage its optional reward receiver and send ETH rewards to that receiver. `DeploymentRegistry` stores deployment metadata, validates the configured token bank receiver, and tracks predecessor/successor records.
+
+The repository also includes an example configuration describing intended Ethereum and financial-institution connection settings. It is not consumed by a running application: there is currently no dashboard, bank API adapter, vault, or operational integration here. The example settings do not enforce permissions, connect to a bank, or enable reporting. This code should not be treated as a complete banking or capitalization platform.
+
 ## Build and tests
 
 This repository uses Hardhat 3, the Ethereum Solidity development framework (not Red Hat software), with Node.js 22 or later. FHEVM Solidity 0.9.1 and OpenZeppelin Confidential Contracts 0.3.2 remain pinned. The local Solidity compiler is pinned to 0.8.39 and targets Cancun.
