@@ -1,0 +1,25 @@
+{
+  "status": "pending-bank-selection-and-signed-agreements",
+  "bank": {
+    "provider": null,
+    "apiBaseUrl": null,
+    "apiVersion": null,
+    "credentialsSecretReference": null
+  },
+  "ethereum": {
+    "connectionProvider": null,
+    "network": null,
+    "chainId": null,
+    "rpcUrlSecretReference": null,
+    "deploymentRegistryAddress": null
+  },
+  "reporting": {
+    "accountingProvider": null,
+    "taxExportFormat": null
+  },
+  "permissions": {
+    "bankApiReadOnly": true,
+    "bankCanInitiateTransfers": false,
+    "bankCanAdministerContracts": false
+  }
+}

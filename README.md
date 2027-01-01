@@ -33,6 +33,8 @@ This check confirms that the bank contract reports the expected interface; it ca
 
 A bank dashboard or banking API connection is not implemented yet. Add that only after the institution and its API are selected and agreements are signed. The intended dashboard should be read-only for balances and transaction/tax reporting; it must not receive authority to control contracts or move assets. Any API credentials should be stored in a private secret manager, never in this repository or on-chain.
 
+`config/integrations.example.json` provides empty, provider-neutral fields for the bank API, Ethereum connection, and tax reporting to fill in later. It is a planning template only and is not loaded by the current application or contracts. Keep secrets in a secret manager and put only its private reference in configuration. The template explicitly disables bank transfer and contract-administration permissions.
+
 ## Deployment history
 
 `DeploymentRegistry.sol` provides one append-only history per registry deployment/network. The owner or co-owner can register a deployed token and its configured bank, version, implementation address (zero for a direct deployment), code hash, chain ID, timestamp, predecessor, and associated wallet/contract addresses. Names and private associate details should not be placed on-chain.
