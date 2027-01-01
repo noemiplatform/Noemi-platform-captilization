@@ -31,6 +31,8 @@ The owner or co-owner sets the bank through `setBank(bankAddress)`. Setting an E
 
 This check confirms that the bank contract reports the expected interface; it cannot guarantee that the bank records, retains, or forwards funds correctly after accepting them. Verify and audit the bank contract before configuring it. The bank's `receiveRewards()` implementation must be payable and should account for the received ETH.
 
+A bank dashboard or banking API connection is not implemented yet. Add that only after the institution and its API are selected and agreements are signed. The intended dashboard should be read-only for balances and transaction/tax reporting; it must not receive authority to control contracts or move assets. Any API credentials should be stored in a private secret manager, never in this repository or on-chain.
+
 ## Deployment history
 
 `DeploymentRegistry.sol` provides one append-only history per registry deployment/network. The owner or co-owner can register a deployed token and its configured bank, version, implementation address (zero for a direct deployment), code hash, chain ID, timestamp, predecessor, and associated wallet/contract addresses. Names and private associate details should not be placed on-chain.
@@ -38,6 +40,10 @@ This check confirms that the bank contract reports the expected interface; it ca
 `recordDeployment(...)` records an initial or independent deployment. After a successful replacement deployment or proxy upgrade, `recordUpgrade(...)` adds the successor record and marks the previous record superseded in the same registry transaction. The target token must have code and its `bank()` must match the validated bank contract. Record the chain transaction hash from the transaction receipt; a contract cannot store its own transaction hash during execution.
 
 The registry preserves recorded metadata, but the owner/co-owner submissions are not an independent proof that the supplied implementation is active behind a proxy. The code hash is computed from the supplied implementation address (or token address for direct deployments). A reverted deployment/upgrade transaction cannot persist a registry entry; its failed receipt remains visible on the chain. Deploy a separate registry on each network whose history you want tracked.
+
+## Sensitive records
+
+This GitHub repository is public. Do not commit signed bank agreements, tax documents, private balances, credentials, private keys, identity records, or confidential collateral details here. Keep such materials in private, access-controlled off-chain storage. On-chain registry entries should contain only public contract/wallet addresses and deployment metadata; do not put private documents or their identifying details on-chain.
 
 ## Proxy and upgrades
 
