@@ -20,20 +20,24 @@ The local tests exercise deployment-registry validation and history behavior. Co
 
 Deploy `MyToken` with two valid, non-zero wallet addresses: the primary owner and co-owner. The contract will reject `0x0` for either address.
 
-## Bank integration
+## Core Ethereum connection and financial institutions
 
-The bank must be a deployed smart contract that:
+Ethereum is the platform's core ledger connection, independent of which financial institution is selected. `config/integrations.example.json` has first-class fields for the Ethereum provider, network, chain ID, token address, and deployment registry. Financial institutions are configured separately in `financialInstitutions.connections`, so the institution can be selected or changed without handing it control of the Ethereum contracts.
 
-- Implements `receiveRewards() external payable`.
-- Implements ERC-165 `supportsInterface(bytes4 interfaceId)` and reports support for the `IRewardReceiver` interface ID (`bytes4(keccak256("receiveRewards()"))`).
+The intended institution connections are read-only by default for balances, transactions, and tax reporting. They must not be able to submit transactions or administer contracts. The Ethereum connection and contract owner/co-owner retain control; bank API credentials and RPC credentials belong in a private secret manager, with only private secret references placed in configuration.
 
-The owner or co-owner sets the bank through `setBank(bankAddress)`. Setting an EOA or a contract that does not report support for the receiver interface is rejected. `withdrawRewards(amount)` is available only to the owner or co-owner and transfers ETH by calling `receiveRewards()` on the configured bank. If the receiver call reverts or otherwise fails, the whole withdrawal reverts and the ETH stays in `MyToken`.
+This repository does not yet include a dashboard or a running bank/Ethereum API adapter. The example configuration is an unconfigured scaffold, not a live connection. Provider, network, institution API, reporting, and agreement details must be selected and implemented before operational use. Do not enter credentials, private keys, or account details in this public repository.
 
-This check confirms that the bank contract reports the expected interface; it cannot guarantee that the bank records, retains, or forwards funds correctly after accepting them. Verify and audit the bank contract before configuring it. The bank's `receiveRewards()` implementation must be payable and should account for the received ETH.
+## On-chain bank reward receiver
 
-A bank dashboard or banking API connection is not implemented yet. Add that only after the institution and its API are selected and agreements are signed. The intended dashboard should be read-only for balances and transaction/tax reporting; it must not receive authority to control contracts or move assets. Any API credentials should be stored in a private secret manager, never in this repository or on-chain.
+The optional reward receiver set on `MyToken` is a separate smart-contract integration from a financial institution's off-chain API. The receiver must:
 
-`config/integrations.example.json` provides empty, provider-neutral fields for the bank API, Ethereum connection, and tax reporting to fill in later. It is a planning template only and is not loaded by the current application or contracts. Keep secrets in a secret manager and put only its private reference in configuration. The template explicitly disables bank transfer and contract-administration permissions.
+- Implement `receiveRewards() external payable`.
+- Implement ERC-165 `supportsInterface(bytes4 interfaceId)` and report support for the `IRewardReceiver` interface ID (`bytes4(keccak256("receiveRewards()"))`).
+
+The owner or co-owner sets the receiver through `setBank(bankAddress)`. Setting an EOA or a contract that does not report support for the receiver interface is rejected. `withdrawRewards(amount)` is available only to the owner or co-owner and transfers ETH by calling `receiveRewards()` on the configured receiver. If the receiver call reverts or otherwise fails, the whole withdrawal reverts and the ETH stays in `MyToken`.
+
+This check confirms that the receiver contract reports the expected interface; it cannot guarantee that the receiver records, retains, or forwards funds correctly after accepting them. Verify and audit the receiver contract before configuring it. Its `receiveRewards()` implementation must be payable and should account for the received ETH.
 
 ## Deployment history
 

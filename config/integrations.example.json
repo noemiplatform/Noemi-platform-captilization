@@ -1,25 +1,32 @@
 {
-  "status": "pending-bank-selection-and-signed-agreements",
-  "bank": {
-    "provider": null,
-    "apiBaseUrl": null,
-    "apiVersion": null,
-    "credentialsSecretReference": null
-  },
+  "status": "pending-provider-selection-and-signed-agreements",
   "ethereum": {
+    "role": "core-platform-ledger-connection",
     "connectionProvider": null,
     "network": null,
     "chainId": null,
     "rpcUrlSecretReference": null,
-    "deploymentRegistryAddress": null
+    "contracts": {
+      "tokenAddress": null,
+      "deploymentRegistryAddress": null
+    }
+  },
+  "financialInstitutions": {
+    "connections": [],
+    "defaultPermissions": {
+      "readBalances": true,
+      "readTransactions": true,
+      "readTaxReports": true,
+      "submitTransactions": false,
+      "administerContracts": false
+    }
+  },
+  "onChainRewardReceiver": {
+    "contractAddress": null,
+    "interface": "IRewardReceiver"
   },
   "reporting": {
     "accountingProvider": null,
     "taxExportFormat": null
-  },
-  "permissions": {
-    "bankApiReadOnly": true,
-    "bankCanInitiateTransfers": false,
-    "bankCanAdministerContracts": false
   }
 }
