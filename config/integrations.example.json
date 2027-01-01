@@ -13,6 +13,14 @@
   },
   "financialInstitutions": {
     "connections": [],
+    "connectionManagement": {
+      "connectAllowedRoles": ["primaryOwner", "coOwner"],
+      "changeOrSwitchAllowedRoles": ["primaryOwner", "coOwner"],
+      "institutionMayDisconnectOwnConnection": true,
+      "institutionMayDisconnectOtherConnections": false,
+      "institutionMayConnectReplacement": false,
+      "auditLifecycleChanges": true
+    },
     "defaultPermissions": {
       "readBalances": true,
       "readTransactions": true,

@@ -24,9 +24,9 @@ Deploy `MyToken` with two valid, non-zero wallet addresses: the primary owner an
 
 Ethereum is the platform's core ledger connection, independent of which financial institution is selected. `config/integrations.example.json` has first-class fields for the Ethereum provider, network, chain ID, token address, and deployment registry. Financial institutions are configured separately in `financialInstitutions.connections`, so the institution can be selected or changed without handing it control of the Ethereum contracts.
 
-The intended institution connections are read-only by default for balances, transactions, and tax reporting. They must not be able to submit transactions or administer contracts. The Ethereum connection and contract owner/co-owner retain control; bank API credentials and RPC credentials belong in a private secret manager, with only private secret references placed in configuration.
+Only the primary owner or co-owner may establish, change, or switch an institution connection. A connected institution may disconnect only its own connection; it cannot connect a replacement institution or disconnect another connection. Lifecycle changes should be audit-logged. Institution access is read-only by default for balances, transactions, and tax reporting; institutions cannot submit transactions or administer contracts. The Ethereum connection and contract owner/co-owner retain control.
 
-This repository does not yet include a dashboard or a running bank/Ethereum API adapter. The example configuration is an unconfigured scaffold, not a live connection. Provider, network, institution API, reporting, and agreement details must be selected and implemented before operational use. Do not enter credentials, private keys, or account details in this public repository.
+This repository does not yet include a dashboard or a running bank/Ethereum API adapter. The example configuration records the intended connection permissions but is not loaded or enforced by a running application. Provider, network, institution API, reporting, and agreement details must be selected and implemented before operational use. Do not enter credentials, private keys, or account details in this public repository.
 
 ## On-chain bank reward receiver
 
