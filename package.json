@@ -13,7 +13,8 @@
   "dependencies": {
     "@fhevm/solidity": "0.9.1",
     "@openzeppelin/confidential-contracts": "0.3.2",
-    "@openzeppelin/contracts": "5.4.0"
+    "@openzeppelin/contracts": "5.4.0",
+    "@openzeppelin/contracts-upgradeable": "5.4.0"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-chai-matchers": "2.0.8",
