@@ -9,13 +9,24 @@ import {ERC7984} from "@openzeppelin/confidential-contracts/token/ERC7984/ERC798
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
+interface IRewardReceiver {
+    function receiveRewards() external payable;
+}
+
+interface IERC165 {
+    function supportsInterface(bytes4 interfaceId) external view returns (bool);
+}
+
 contract MyToken is ERC7984, ZamaEthereumConfig, Ownable, ReentrancyGuard {
+    bytes4 private constant REWARD_RECEIVER_INTERFACE_ID =
+        bytes4(keccak256("receiveRewards()"));
+
     error BankNotSet();
     error UnauthorizedManager();
     error InvalidAddress();
     error InvalidAmount();
     error InsufficientRewards();
-    error RewardTransferFailed();
+    error InvalidBankContract();
 
     address public bank;
     address public coOwner;
@@ -53,6 +64,15 @@ contract MyToken is ERC7984, ZamaEthereumConfig, Ownable, ReentrancyGuard {
 
     function setBank(address newBank) external onlyOwnerOrCoOwner {
         if (newBank == address(0)) revert InvalidAddress();
+        if (newBank.code.length == 0) revert InvalidBankContract();
+
+        try IERC165(newBank).supportsInterface(REWARD_RECEIVER_INTERFACE_ID)
+            returns (bool supported)
+        {
+            if (!supported) revert InvalidBankContract();
+        } catch {
+            revert InvalidBankContract();
+        }
 
         address previousBank = bank;
         bank = newBank;
@@ -68,8 +88,7 @@ contract MyToken is ERC7984, ZamaEthereumConfig, Ownable, ReentrancyGuard {
         if (amount == 0) revert InvalidAmount();
         if (amount > address(this).balance) revert InsufficientRewards();
 
-        (bool success,) = payable(bank).call{value: amount}("");
-        if (!success) revert RewardTransferFailed();
+        IRewardReceiver(bank).receiveRewards{value: amount}();
 
         emit RewardsWithdrawn(bank, amount);
     }
