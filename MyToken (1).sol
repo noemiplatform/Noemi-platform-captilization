@@ -12,6 +12,7 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 contract MyToken is ERC7984, ZamaEthereumConfig, Ownable, ReentrancyGuard {
     error BankNotSet();
     error UnauthorizedManager();
+    error InvalidAddress();
     error InvalidAmount();
     error InsufficientRewards();
     error RewardTransferFailed();
@@ -27,6 +28,9 @@ contract MyToken is ERC7984, ZamaEthereumConfig, Ownable, ReentrancyGuard {
         ERC7984("MyToken", "MTK", "")
         Ownable(initialOwner)
     {
+        if (initialOwner == address(0) || initialCoOwner == address(0)) {
+            revert InvalidAddress();
+        }
         coOwner = initialCoOwner;
     }
 
@@ -40,12 +44,16 @@ contract MyToken is ERC7984, ZamaEthereumConfig, Ownable, ReentrancyGuard {
     receive() external payable {}
 
     function setCoOwner(address newCoOwner) external onlyOwner {
+        if (newCoOwner == address(0)) revert InvalidAddress();
+
         address previousCoOwner = coOwner;
         coOwner = newCoOwner;
         emit CoOwnerUpdated(previousCoOwner, newCoOwner);
     }
 
     function setBank(address newBank) external onlyOwnerOrCoOwner {
+        if (newBank == address(0)) revert InvalidAddress();
+
         address previousBank = bank;
         bank = newBank;
         emit BankUpdated(previousBank, newBank);
