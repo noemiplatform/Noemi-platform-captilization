@@ -1,4 +1,6 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: UNLICENSED
+// Copyright (c) 2027 Lashawn Spencer and Justine Spencer.
+// All rights reserved. Owners: Noemi Platform Capitalization.
 // Compatible with OpenZeppelin Confidential Contracts ^0.3.2
 pragma solidity ^0.8.27;
 
