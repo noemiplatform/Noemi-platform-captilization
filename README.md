@@ -51,6 +51,12 @@ The registry preserves recorded metadata, but the owner/co-owner submissions are
 
 This GitHub repository is public. Do not commit signed bank agreements, tax documents, private balances, credentials, private keys, identity records, or confidential collateral details here. Keep such materials in private, access-controlled off-chain storage. On-chain registry entries should contain only public contract/wallet addresses and deployment metadata; do not put private documents or their identifying details on-chain.
 
+## Private data compartment
+
+The private data compartment must be separate from this public code repository—not a private file, branch, issue, or commit in this repository. Store credentials and confidential financial/tax records in an encrypted vault or private data service controlled by the company. Restrict access to the owners and explicitly authorized identities for the selected financial institution, require strong authentication, keep access logs, and revoke the institution's access when no longer needed. Give the institution only the specific read-only records it needs; never provide private keys, owner signing credentials, or contract-administration access.
+
+No vault or bank access has been provisioned yet. The vault provider and bank identity/API must be selected before configuring that private connection. Keep the public repository limited to code and empty example settings; do not put real vault identifiers, secret references, credentials, or private records here.
+
 ## Proxy and upgrades
 
 The current `MyToken` implementation is not proxy upgradeable. It uses the non-upgradeable ERC7984 implementation and a constructor, so it must not be deployed behind a UUPS proxy. UUPS requires a compatible upgradeable ERC7984 implementation, initializer-based setup, and authorization controls for upgrades. Those changes require a separate implementation and testing before deployment. Deploying a new implementation does not automatically migrate ETH or confidential token state from an existing contract.
