@@ -9,7 +9,6 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 
 contract MyToken is ERC7984, ZamaEthereumConfig, Ownable, ReentrancyGuard {
     error BankNotSet();
-    error UnauthorizedBank();
     error UnauthorizedManager();
     error InvalidAmount();
     error InsufficientRewards();
@@ -52,10 +51,10 @@ contract MyToken is ERC7984, ZamaEthereumConfig, Ownable, ReentrancyGuard {
 
     function withdrawRewards(uint256 amount)
         external
+        onlyOwnerOrCoOwner
         nonReentrant
     {
         if (bank == address(0)) revert BankNotSet();
-        if (msg.sender != bank) revert UnauthorizedBank();
         if (amount == 0) revert InvalidAmount();
         if (amount > address(this).balance) revert InsufficientRewards();
 
