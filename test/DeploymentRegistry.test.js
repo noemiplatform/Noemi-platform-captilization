@@ -3,7 +3,7 @@ import { network } from "hardhat";
 
 describe("DeploymentRegistry", function () {
   async function deployFixture() {
-    const { ethers } = await network.connect();
+    const { ethers } = await network.create();
     const [owner, coOwner, outsider, associate] = await ethers.getSigners();
     const Bank = await ethers.getContractFactory("RegistryBankMock");
     const bank = await Bank.deploy();

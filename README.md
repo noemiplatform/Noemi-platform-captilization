@@ -6,7 +6,7 @@ All rights reserved. See [LICENSE.md](LICENSE.md) for the licensing terms.
 
 ## Build and tests
 
-This repository uses Hardhat, the Ethereum Solidity development framework (not Red Hat software). The pinned dependencies match the current FHEVM Solidity and OpenZeppelin Confidential Contracts versions.
+This repository uses Hardhat 3, the Ethereum Solidity development framework (not Red Hat software), with Node.js 22 or later. FHEVM Solidity 0.9.1 and OpenZeppelin Confidential Contracts 0.3.2 remain pinned. The local Solidity compiler is pinned to 0.8.39 and targets Cancun.
 
 ```sh
 npm install
