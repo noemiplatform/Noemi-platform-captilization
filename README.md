@@ -4,6 +4,18 @@ Proprietary software owned by Lashawn Spencer and Justine Spencer, owners of Noe
 
 All rights reserved. See [LICENSE.md](LICENSE.md) for the licensing terms.
 
+## Build and tests
+
+This repository uses Hardhat, the Ethereum Solidity development framework (not Red Hat software). The pinned dependencies match the current FHEVM Solidity and OpenZeppelin Confidential Contracts versions.
+
+```sh
+npm install
+npm run compile
+npm test
+```
+
+The local tests exercise deployment-registry validation and history behavior. Compilation includes `MyToken`; these tests do not simulate encrypted FHE operations or a live Zama coprocessor. Do not treat them as FHEVM integration or production deployment verification.
+
 ## MyToken deployment
 
 Deploy `MyToken` with two valid, non-zero wallet addresses: the primary owner and co-owner. The contract will reject `0x0` for either address.
